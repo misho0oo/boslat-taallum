@@ -13,6 +13,7 @@ export interface Teacher {
 export interface Student {
   id: string;
   teacher_id: string;
+  class_id: string | null;
   name: string;
   grade: string;
   stage: Stage;
@@ -24,5 +25,15 @@ export interface Student {
   pct: number;
   answered_count: number;
   status: string;
+  created_at: string;
+}
+
+export interface SchoolClass {
+  id: string;
+  teacher_id: string;
+  name: string;
+  stage: Stage;
+  grade: string;
+  subject: string;
   created_at: string;
 }

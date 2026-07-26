@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Student } from "@/lib/types";
 import { STYLE_META } from "@/lib/data/styleMeta";
@@ -12,17 +13,17 @@ import { computeOverallCounts, dominantStyles } from "@/lib/classAnalytics";
 export default function SmartInsightPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const classId = useSearchParams().get("classId");
 
   useEffect(() => {
     const supabase = createClient();
-    supabase
-      .from("students")
-      .select("*")
-      .then(({ data }) => {
-        setStudents((data as Student[]) ?? []);
-        setLoading(false);
-      });
-  }, []);
+    let query = supabase.from("students").select("*");
+    if (classId) query = query.eq("class_id", classId);
+    query.then(({ data }) => {
+      setStudents((data as Student[]) ?? []);
+      setLoading(false);
+    });
+  }, [classId]);
 
   const total = students.length;
   const overall = computeOverallCounts(students);

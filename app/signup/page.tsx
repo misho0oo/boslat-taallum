@@ -26,18 +26,22 @@ export default function SignupPage() {
       password,
       options: {
         data: { name, school_name: schoolName || null },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
+    });
+
+    console.log(data);
+    console.log(error);
+
+    fetch("/api/debug-log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data, error }),
     });
 
     setLoading(false);
 
     if (error) {
-      setError(
-        error.message === "User already registered"
-          ? "هذا البريد الإلكتروني مسجّل بالفعل."
-          : "تعذّر إنشاء الحساب. تأكدي من صحة البيانات وحاولي مجددًا."
-      );
+      setError(error.message);
       return;
     }
 

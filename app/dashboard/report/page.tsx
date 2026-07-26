@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Student } from "@/lib/types";
 import { buildReportCardHtml, reportRowsForExcel } from "@/lib/reportHtml";
@@ -12,20 +13,20 @@ export default function ReportPage() {
   const [busy, setBusy] = useState("");
   const reportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const classId = useSearchParams().get("classId");
 
   useEffect(() => {
     const supabase = createClient();
-    supabase
-      .from("students")
-      .select("*")
-      .then(({ data }) => {
-        const list = (data as Student[]) ?? [];
-        setStudents(list);
-        const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, "ar"));
-        if (sorted.length) setSelectedId(sorted[0].id);
-        setLoading(false);
-      });
-  }, []);
+    let query = supabase.from("students").select("*");
+    if (classId) query = query.eq("class_id", classId);
+    query.then(({ data }) => {
+      const list = (data as Student[]) ?? [];
+      setStudents(list);
+      const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      setSelectedId(sorted.length ? sorted[0].id : "");
+      setLoading(false);
+    });
+  }, [classId]);
 
   const sorted = [...students].sort((a, b) => a.name.localeCompare(b.name, "ar"));
   const selected = students.find((s) => s.id === selectedId) ?? null;

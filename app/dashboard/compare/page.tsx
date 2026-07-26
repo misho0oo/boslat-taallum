@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Student } from "@/lib/types";
 import { STYLE_META, STYLE_ORDER, StyleKey } from "@/lib/data/styleMeta";
@@ -18,17 +19,17 @@ export default function ComparePage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<import("chart.js").Chart | null>(null);
   const exportAreaRef = useRef<HTMLDivElement>(null);
+  const classId = useSearchParams().get("classId");
 
   useEffect(() => {
     const supabase = createClient();
-    supabase
-      .from("students")
-      .select("*")
-      .then(({ data }) => {
-        setStudents((data as Student[]) ?? []);
-        setLoading(false);
-      });
-  }, []);
+    let query = supabase.from("students").select("*");
+    if (classId) query = query.eq("class_id", classId);
+    query.then(({ data }) => {
+      setStudents((data as Student[]) ?? []);
+      setLoading(false);
+    });
+  }, [classId]);
 
   const filtered = useMemo(() => {
     let list = [...students].sort((a, b) => a.name.localeCompare(b.name, "ar"));

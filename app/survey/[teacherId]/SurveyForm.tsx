@@ -7,7 +7,13 @@ import { StyleKey } from "@/lib/data/styleMeta";
 import { computeScore, shuffled } from "@/lib/scoring";
 import { createClient } from "@/lib/supabase/client";
 
-export default function SurveyForm({ teacherId }: { teacherId: string }) {
+export default function SurveyForm({
+  teacherId,
+  classId,
+}: {
+  teacherId: string;
+  classId?: string;
+}) {
   const shuffledQuestions = useMemo(
     () => QUESTIONS.map((q) => ({ ...q, opts: shuffled(q.opts) })),
     []
@@ -38,6 +44,7 @@ export default function SurveyForm({ teacherId }: { teacherId: string }) {
     const supabase = createClient();
     const { error } = await supabase.from("students").insert({
       teacher_id: teacherId,
+      class_id: classId ?? null,
       name: name.trim(),
       grade,
       stage: gradeInfo?.stage ?? "",

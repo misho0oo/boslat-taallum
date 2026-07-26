@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Student } from "@/lib/types";
 import { STYLE_META, STYLE_ORDER } from "@/lib/data/styleMeta";
@@ -13,13 +14,16 @@ import ChartCanvas from "@/components/ChartCanvas";
 export default function OverviewPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const classId = useSearchParams().get("classId");
 
   const load = useCallback(async () => {
     const supabase = createClient();
-    const { data } = await supabase.from("students").select("*");
+    let query = supabase.from("students").select("*");
+    if (classId) query = query.eq("class_id", classId);
+    const { data } = await query;
     setStudents((data as Student[]) ?? []);
     setLoading(false);
-  }, []);
+  }, [classId]);
 
   const refresh = useCallback(async () => {
     setLoading(true);

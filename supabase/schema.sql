@@ -79,3 +79,35 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function handle_new_teacher();
+
+-- الفصول (تُنشأ من لوحة المعلم — تقسيم الطلاب حسب الشعبة/المادة)
+create table if not exists classes (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references teachers(id) on delete cascade,
+  name text not null,
+  stage text not null,
+  grade text not null,
+  subject text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists classes_teacher_id_idx on classes(teacher_id);
+
+-- ربط اختياري لكل استجابة طالب بفصل محدد؛ يبقى NULL لاستجابات الرابط العام القديم
+alter table students add column if not exists class_id uuid references classes(id) on delete set null;
+create index if not exists students_class_id_idx on students(class_id);
+
+alter table classes enable row level security;
+
+-- المعلم يرى وينشئ ويحذف فصوله فقط
+drop policy if exists "classes_select_own" on classes;
+create policy "classes_select_own" on classes
+  for select using (auth.uid() = teacher_id);
+
+drop policy if exists "classes_insert_own" on classes;
+create policy "classes_insert_own" on classes
+  for insert to authenticated with check (auth.uid() = teacher_id);
+
+drop policy if exists "classes_delete_own" on classes;
+create policy "classes_delete_own" on classes
+  for delete using (auth.uid() = teacher_id);

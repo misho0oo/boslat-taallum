@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_ITEMS, FILTERABLE_PATHS } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/client";
+import ClassFilterBar from "@/components/ClassFilterBar";
 
 export default function DashboardShell({
   teacherName,
@@ -74,6 +75,11 @@ export default function DashboardShell({
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
+        {FILTERABLE_PATHS.includes(pathname) && (
+          <Suspense fallback={null}>
+            <ClassFilterBar />
+          </Suspense>
+        )}
         {children}
       </div>
     </div>
