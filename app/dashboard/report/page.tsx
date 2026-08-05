@@ -10,7 +10,9 @@ export default function ReportPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState("");
+ const [exportMenuOpen, setExportMenuOpen] = useState(false);
+ const [bulkExportMenuOpen, setBulkExportMenuOpen] = useState(false);
+ const [busy, setBusy] = useState("");
   const reportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const classId = useSearchParams().get("classId");
@@ -32,7 +34,8 @@ export default function ReportPage() {
   const selected = students.find((s) => s.id === selectedId) ?? null;
 
   async function printReport() {
-    window.print();
+   console.log(reportRef.current);
+window.print();
   }
 
   async function exportExcelSingle() {
@@ -185,62 +188,182 @@ export default function ReportPage() {
     stageRef.current.innerHTML = "";
     setBusy("");
   }
-
+const exportMenuItemStyle = {
+  width: "100%",
+  border: "none",
+  background: "transparent",
+  padding: "10px 12px",
+  borderRadius: 8,
+  textAlign: "right" as const,
+  cursor: "pointer",
+  fontSize: 14,
+  fontFamily: "inherit",
+};
   return (
-    <>
-      <div className="topbar tabs-hide-print">
-        <div className="topbar-left">
-          <div>
-            <h1 className="page-title">التقرير الفردي</h1>
-            <div className="page-sub">
-              اختر اسم المتعلم لعرض تحليل نمط تعلمه الكامل.
-            </div>
-          </div>
-        </div>
-        <div className="topbar-actions">
-          <button className="btn" onClick={printReport}>
-            طباعة
-          </button>
-          <button className="btn" onClick={exportExcelSingle} disabled={!selected}>
-            تنزيل Excel
-          </button>
-          <button
-            className="btn btn-primary"
-            onClick={exportPdfSingle}
-            disabled={!selected || !!busy}
-          >
-            تنزيل PDF
-          </button>
-        </div>
-      </div>
+    <><div
+  className="field"
+  style={{
+    minWidth: 280,
+    maxWidth: 340,
+    background: "#ffffff",
+    border: "1px solid #d9d9d9",
+    borderRadius: 14,
+    padding: "10px 14px",
+  }}
+>
+  <label
+    className="field-label"
+    style={{
+      display: "block",
+      marginBottom: 6,
+      fontWeight: 600,
+    }}
+  >
+    اختر اسم الطالبة
+  </label>
 
-      <div className="card tabs-hide-print">
-        <div className="select-row" style={{ justifyContent: "space-between", gap: 14 }}>
-          <div className="field" style={{ maxWidth: 320 }}>
-            <label className="field-label">اختر اسم المتعلم</label>
-            <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-              {sorted.length === 0 && <option value="">— لا توجد استجابات بعد —</option>}
-              {sorted.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} — {s.grade}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="field-label">تصدير تقارير الفصل كاملة</label>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn btn-sm" onClick={exportExcelBulk} disabled={!!busy}>
-                تصدير الكل (Excel)
-              </button>
-              <button className="btn btn-sm" onClick={exportPdfBulk} disabled={!!busy}>
-                تصدير الكل (PDF)
-              </button>
-            </div>
-          </div>
-        </div>
-        {busy && <div className="hint-small">{busy}</div>}
+  <select
+    value={selectedId}
+    onChange={(e) => setSelectedId(e.target.value)}
+    style={{
+      width: "100%",
+      height: 44,
+      background: "#ffffff",
+      border: "1px solid #e5e7eb",
+      borderRadius: 10,
+      padding: "0 12px",
+      fontSize: 15,
+      fontFamily: "inherit",
+      color: "#111827",
+      cursor: "pointer",
+      outline: "none",
+    }}
+  >
+    {sorted.length === 0 ? (
+      <option value="">لا توجد طالبات في الفصل المحدد</option>
+    ) : (
+      sorted.map((student) => (
+        <option key={student.id} value={student.id}>
+          {student.name} — {student.grade}
+        </option>
+      ))
+    )}
+  </select>
+</div>
+      <div className="topbar-actions" style={{ position: "relative", display: "flex", gap: 12 }}>
+
+  {/* تصدير التقرير الفردي */}
+  <div style={{ position: "relative" }}>
+    <button
+      type="button"
+      className="btn"
+      onClick={() => setExportMenuOpen((prev) => !prev)}
+    >
+      تصدير التقرير الفردي ▼
+    </button>
+
+    {exportMenuOpen && (
+      <div
+        style={{
+          position: "absolute",
+          top: "calc(100% + 8px)",
+          left: 0,
+          minWidth: 220,
+          background: "#fff",
+          border: "1px solid #e5e7eb",
+          borderRadius: 12,
+          padding: 8,
+          boxShadow: "0 12px 30px rgba(0,0,0,.12)",
+          display: "grid",
+          gap: 4,
+          zIndex: 100,
+        }}
+      >
+        <button
+          type="button"
+          style={exportMenuItemStyle}
+          onClick={() => {
+            printReport();
+            setExportMenuOpen(false);
+          }}
+        >
+          طباعة التقرير
+        </button>
+
+        <button
+          type="button"
+          style={exportMenuItemStyle}
+          disabled={!selected || !!busy}
+          onClick={() => {
+            exportPdfSingle();
+            setExportMenuOpen(false);
+          }}
+        >
+          تنزيل PDF
+        </button>
       </div>
+    )}
+  </div>
+
+  {/* تصدير الكل */}
+ <div style={{ position: "relative" }}>
+  <button
+    type="button"
+    className="btn"
+    onClick={() => {
+      setBulkExportMenuOpen((prev) => !prev);
+      setExportMenuOpen(false);
+    }}
+  >
+    تصدير الكل {bulkExportMenuOpen ? "▲" : "▼"}
+  </button>
+
+  {bulkExportMenuOpen && (
+    <div
+      style={{
+        position: "absolute",
+        top: "calc(100% + 8px)",
+        right: 0,
+        minWidth: 210,
+        background: "#ffffff",
+        border: "1px solid #e5e7eb",
+        borderRadius: 12,
+        padding: 8,
+        boxShadow: "0 12px 30px rgba(0, 0, 0, 0.12)",
+        zIndex: 100,
+        display: "grid",
+        gap: 4,
+      }}
+    >
+      <button
+        type="button"
+        style={exportMenuItemStyle}
+        onClick={() => {
+          exportExcelBulk();
+          setBulkExportMenuOpen(false);
+        }}
+      >
+        تصدير الكل Excel
+      </button>
+
+      <button
+        type="button"
+        style={exportMenuItemStyle}
+        onClick={() => {
+          exportPdfBulk();
+          setBulkExportMenuOpen(false);
+        }}
+      >
+        تصدير الكل PDF
+      </button>
+    </div>
+  )}
+</div>
+
+</div>
+
+{busy && <div className="hint-small">{busy}</div>}
+       
 
       {loading ? (
         <div className="card">
@@ -249,6 +372,7 @@ export default function ReportPage() {
       ) : selected ? (
         <div
           ref={reportRef}
+          id="report-print"
           dangerouslySetInnerHTML={{ __html: buildReportCardHtml(selected) }}
         />
       ) : (

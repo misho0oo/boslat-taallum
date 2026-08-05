@@ -11,7 +11,7 @@ export default function ResultsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [surveyLink, setSurveyLink] = useState("");
-  const classId = useSearchParams().get("classId");
+   const classId = useSearchParams().get("classId");
 
   const loadResults = useCallback(async () => {
     const supabase = createClient();
@@ -71,13 +71,23 @@ export default function ResultsPage() {
           <button className="btn" onClick={refresh}>
             تحديث
           </button>
+<button
+  className="btn"
+  onClick={() => window.print()}
+>
+  🖨️ طباعة النتائج
+</button>
           <button className="btn btn-danger" onClick={resetData}>
             مسح كل البيانات
           </button>
         </div>
       </div>
 
-      <SurveyLinkCard link={surveyLink} />
+    {classId && surveyLink && (
+  <div className="no-print">
+    <SurveyLinkCard link={surveyLink} />
+  </div>
+)}
 
       <div className="card">
         <div className="tbl-wrap">

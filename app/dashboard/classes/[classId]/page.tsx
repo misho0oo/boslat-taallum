@@ -13,6 +13,7 @@ export default function ClassDetailPage({
   params: Promise<{ classId: string }>;
 }) {
   const { classId } = use(params);
+
   const [schoolClass, setSchoolClass] = useState<SchoolClass | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [surveyLink, setSurveyLink] = useState("");
@@ -23,17 +24,26 @@ export default function ClassDetailPage({
     let cancelled = false;
     const supabase = createClient();
 
-    async function load() {
-      const [{ data: userData }, { data: classData }, { data: studentsData }] =
-        await Promise.all([
-          supabase.auth.getUser(),
-          supabase.from("classes").select("*").eq("id", classId).single(),
-          supabase
-            .from("students")
-            .select("*")
-            .eq("class_id", classId)
-            .order("created_at", { ascending: false }),
-        ]);
+    async function loadClassDetails() {
+      const [
+        { data: userData },
+        { data: classData },
+        { data: studentsData },
+      ] = await Promise.all([
+        supabase.auth.getUser(),
+
+        supabase
+          .from("classes")
+          .select("*")
+          .eq("id", classId)
+          .single(),
+
+        supabase
+          .from("students")
+          .select("*")
+          .eq("class_id", classId)
+          .order("created_at", { ascending: false }),
+      ]);
 
       if (cancelled) return;
 
@@ -45,11 +55,16 @@ export default function ClassDetailPage({
 
       setSchoolClass(classData as SchoolClass);
       setStudents((studentsData as Student[]) ?? []);
-      setSurveyLink(`${window.location.origin}/survey/${userData.user.id}/${classId}`);
+
+      setSurveyLink(
+        `${window.location.origin}/survey/${userData.user.id}/${classId}`
+      );
+
       setLoading(false);
     }
 
-    load();
+    loadClassDetails();
+
     return () => {
       cancelled = true;
     };
@@ -58,7 +73,7 @@ export default function ClassDetailPage({
   if (loading) {
     return (
       <div className="card">
-        <div className="empty-state">جارٍ التحميل...</div>
+        <div className="empty-state">جارٍ تحميل بيانات الفصل...</div>
       </div>
     );
   }
@@ -67,7 +82,8 @@ export default function ClassDetailPage({
     return (
       <div className="card">
         <div className="empty-state">
-          لم يتم العثور على هذا الفصل. <Link href="/dashboard/classes">العودة إلى الفصول</Link>
+          لم يتم العثور على هذا الفصل.{" "}
+          <Link href="/dashboard/classes">العودة إلى الفصول</Link>
         </div>
       </div>
     );
@@ -79,11 +95,13 @@ export default function ClassDetailPage({
         <div className="topbar-left">
           <div>
             <h1 className="page-title">{schoolClass.name}</h1>
+
             <div className="page-sub">
-              {schoolClass.stage} · {schoolClass.grade} · {schoolClass.subject}
+              {schoolClass.subject} · المرحلة {schoolClass.stage}
             </div>
           </div>
         </div>
+
         <div className="topbar-actions">
           <Link className="btn" href="/dashboard/classes">
             كل الفصول
@@ -91,20 +109,34 @@ export default function ClassDetailPage({
         </div>
       </div>
 
-      <div className="stat-card" style={{ marginBottom: 16, maxWidth: 220 }}>
+      <div
+        className="stat-card"
+        style={{
+          marginBottom: 16,
+          maxWidth: 220,
+        }}
+      >
         <div className="stat-num">{students.length}</div>
-        <div className="stat-label">عدد الطلاب المستجيبين</div>
+
+        <div className="stat-label">
+          {students.length === 0
+            ? "لا توجد مشاركات بعد"
+            : students.length === 1
+              ? "مشارك واحد"
+              : "عدد المشاركين"}
+        </div>
       </div>
 
       <SurveyLinkCard
         link={surveyLink}
-        title={`رابط الطلاب ورمز QR — ${schoolClass.name}`}
-        description="اطبع هذا الرمز أو اعرضه على الشاشة ليمسحه طلاب هذا الفصل تحديدًا وتُربط استجاباتهم به تلقائيًا."
+        title={`رابط استبانة الفصل — ${schoolClass.name}`}
+        description="شارك الرابط أو رمز QR مع طلاب هذا الفصل، وستُربط استجاباتهم بالفصل تلقائيًا."
         filenamePrefix={`رمز_${schoolClass.name}`}
       />
 
       <div className="card">
         <div className="section-title">نتائج الفصل</div>
+
         <div className="tbl-wrap">
           <StudentsTable students={students} />
         </div>

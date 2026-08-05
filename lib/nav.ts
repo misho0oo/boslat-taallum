@@ -8,8 +8,8 @@ export const NAV_ITEMS = [
   { href: "/dashboard/experiences", num: "07", label: "خبرات تدريسية" },
   { href: "/dashboard/technology", num: "08", label: "التقنية الحديثة" },
   { href: "/dashboard/compare", num: "09", label: "مقارنة الطلاب" },
-  { href: "/dashboard/basis", num: "10", label: "الأساس العلمي" },
-  { href: "/dashboard/license", num: "11", label: "التراخيص وحقوق الاستخدام" },
+ { href: "/pricing", num: "10", label: "الخطط والاشتراك" },
+{ href: "/dashboard/license", num: "11", label: "التراخيص وحقوق الاستخدام" },
 ];
 
 export const FILTERABLE_PATHS = [

@@ -9,12 +9,17 @@ import ClassFilterBar from "@/components/ClassFilterBar";
 
 export default function DashboardShell({
   teacherName,
+  isPro = false,
+  subscriptionEndsAt = null,
   children,
 }: {
   teacherName: string;
+  isPro?: boolean;
+  subscriptionEndsAt?: string | null;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -37,7 +42,97 @@ export default function DashboardShell({
           <img className="brand-mark" src="/logo.jpg" alt="شعار متجر مُلهم" />
           <div>
             <div className="brand-text">بوصلة التعلم</div>
-            <div className="brand-sub">{teacherName}</div>
+           <div
+  style={{
+    position: "relative",
+    display: "inline-block",
+  }}
+>
+  <button
+    type="button"
+    onClick={() => setProfileMenuOpen((prev) => !prev)}
+    style={{
+      background: "transparent",
+      border: "none",
+      color: "inherit",
+      cursor: "pointer",
+      padding: 0,
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      font: "inherit",
+    }}
+  >
+    <span
+  style={{
+    fontSize: "13px",
+    fontWeight: 500,
+    color: "#e6eaf1",
+  }}
+>
+  {teacherName}
+</span>
+{isPro && (
+  <span
+    title={
+      subscriptionEndsAt
+        ? `الاشتراك ساري حتى ${new Date(
+            subscriptionEndsAt
+          ).toLocaleDateString("ar-SA")}`
+        : "اشتراك بوصلة برو مفعل"
+    }
+    style={{
+      padding: "3px 8px",
+      borderRadius: 999,
+      background: "#dff5ec",
+      color: "#087f7c",
+      fontSize: 10,
+      fontWeight: 800,
+      whiteSpace: "nowrap",
+    }}
+  >
+    بوصلة برو
+  </span>
+)}
+    <span style={{ fontSize: 11 }}>▼</span>
+  </button>
+
+  {profileMenuOpen && (
+    <div
+      style={{
+        position: "absolute",
+        top: "calc(100% + 8px)",
+        right: 0,
+        minWidth: 165,
+        background: "#ffffff",
+        border: "1px solid rgba(0, 0, 0, 0.08)",
+        borderRadius: 12,
+        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.18)",
+        overflow: "hidden",
+        zIndex: 1000,
+      }}
+    >
+      <Link
+        href="/dashboard/profile"
+        onClick={() => {
+          setProfileMenuOpen(false);
+          setOpen(false);
+        }}
+        style={{
+          display: "block",
+          padding: "12px 14px",
+          color: "#1f2937",
+          textDecoration: "none",
+          fontSize: 14,
+          fontWeight: 700,
+          whiteSpace: "nowrap",
+        }}
+      >
+        👤 الملف الشخصي
+      </Link>
+    </div>
+  )}
+</div>
           </div>
         </div>
         <div className="nav">

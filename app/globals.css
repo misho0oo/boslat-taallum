@@ -1012,16 +1012,56 @@ tbody tr:hover {
 }
 
 @media print {
-  .sidebar,
-  .topbar-actions,
-  .tabs-hide-print,
-  .hamburger {
-    display: none !important;
-  }
-  .main {
-    padding: 0;
-  }
+ .sidebar,
+.topbar,
+.topbar-actions,
+.tabs-hide-print,
+.hamburger,
+.no-print {
+  display: none !important;
+}
+
+ .main {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
   body {
-    background: #fff;
+  background: #fff !important;
+  margin: 0 !important;
+}
+.card,
+.stat-card {
+  box-shadow: none !important;
+  break-inside: avoid;
+}
+
+.grid {
+  break-inside: avoid;
+}
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #ddd;
   }
+
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  body * {
+  visibility: hidden;
+}
+
+#report-print,
+#report-print * {
+  visibility: visible;
+}
+
+#report-print {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
 }

@@ -11,6 +11,7 @@ const COMPARE_PALETTE = ["#0E5A6E", "#BE8A26", "#0E7A8C", "#71416B", "#B04A1E"];
 export default function ComparePage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isPro, setIsPro] = useState<boolean | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("");
@@ -21,15 +22,51 @@ export default function ComparePage() {
   const exportAreaRef = useRef<HTMLDivElement>(null);
   const classId = useSearchParams().get("classId");
 
-  useEffect(() => {
-    const supabase = createClient();
-    let query = supabase.from("students").select("*");
-    if (classId) query = query.eq("class_id", classId);
-    query.then(({ data }) => {
-      setStudents((data as Student[]) ?? []);
+ useEffect(() => {
+  const supabase = createClient();
+
+  async function loadPage() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      setIsPro(false);
       setLoading(false);
-    });
-  }, [classId]);
+      return;
+    }
+
+    const { data: subscription } = await supabase
+      .from("subscriptions")
+      .select("id")
+      .eq("teacher_id", user.id)
+      .eq("status", "active")
+      .gt("ends_at", new Date().toISOString())
+      .limit(1)
+      .maybeSingle();
+
+    const hasPro = Boolean(subscription);
+    setIsPro(hasPro);
+
+    if (!hasPro) {
+      setLoading(false);
+      return;
+    }
+
+    let query = supabase.from("students").select("*");
+
+    if (classId) {
+      query = query.eq("class_id", classId);
+    }
+
+    const { data } = await query;
+
+    setStudents((data as Student[]) ?? []);
+    setLoading(false);
+  }
+
+  loadPage();
+}, [classId]);
 
   const filtered = useMemo(() => {
     let list = [...students].sort((a, b) => a.name.localeCompare(b.name, "ar"));
@@ -193,7 +230,73 @@ export default function ComparePage() {
   const mostBalanced = [...chosen].sort((a, b) => spread(a) - spread(b))[0];
 
   const showResult = wholeClassMode ? chosen.length > 0 : chosen.length >= 2;
+if (isPro === null || loading) {
+  return (
+    <div
+      className="card"
+      style={{
+        padding: 28,
+        textAlign: "center",
+      }}
+    >
+      جارٍ التحقق من صلاحية الاشتراك...
+    </div>
+  );
+}
 
+if (!isPro) {
+  return (
+    <div
+      className="card"
+      style={{
+        maxWidth: 680,
+        margin: "40px auto",
+        padding: "42px 28px",
+        textAlign: "center",
+      }}
+    >
+      <div style={{ fontSize: 48, marginBottom: 14 }}>🔒</div>
+
+      <h1
+        style={{
+          margin: "0 0 12px",
+          fontSize: 28,
+          color: "var(--ink)",
+        }}
+      >
+        مقارنة الطلاب متاحة في بوصلة برو
+      </h1>
+
+      <p
+        style={{
+          margin: "0 auto 24px",
+          maxWidth: 520,
+          color: "var(--ink-soft)",
+          fontSize: 14,
+          lineHeight: 2,
+        }}
+      >
+        تتيح لك هذه الميزة مقارنة نتائج ما يصل إلى خمسة طلاب، وعرض الفروق
+        والتشابهات بينهم من خلال الرسم البياني والقراءة التحليلية.
+      </p>
+
+      <a
+        href="/pricing"
+        style={{
+          display: "inline-block",
+          padding: "13px 24px",
+          borderRadius: 12,
+          background: "#0f766e",
+          color: "#ffffff",
+          fontWeight: 800,
+          textDecoration: "none",
+        }}
+      >
+        الاطلاع على خطط بوصلة برو
+      </a>
+    </div>
+  );
+}
   return (
     <>
       <div className="topbar">

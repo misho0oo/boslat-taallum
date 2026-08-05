@@ -51,25 +51,53 @@ export default function OverviewPage() {
   return (
     <>
       <div className="topbar">
-        <div className="topbar-left">
-          <div>
-            <h1 className="page-title">لوحة القيادة التحليلية</h1>
-            <div className="page-sub">
-              صورة شاملة عن توزيع أنماط التعلم في الصف حسب نموذج VARK.
-            </div>
-          </div>
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      width: "100%",
+    }}
+  >
+    <div className="topbar-left">
+      <div>
+        <h1 className="page-title">
+          لوحة القيادة التحليلية
+        </h1>
+
+        <div className="page-sub">
+          نظرة شاملة عن توزيع أنماط التعلم في الصف حسب نموذج VARK
         </div>
-        <button className="btn" onClick={refresh}>
-          تحديث
-        </button>
       </div>
+    </div>
+
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+      }}
+    >
+      <button className="btn" onClick={refresh}>
+        تحديث
+      </button>
+
+      <button
+        className="btn"
+        onClick={() => window.print()}
+      >
+        🖨️ طباعة التقرير
+      </button>
+    </div>
+  </div>
+</div>
 
       {loading ? (
         <div className="card">
           <div className="empty-state">جارٍ التحميل...</div>
         </div>
       ) : (
-        <>
+       <div id="report-print">
           <div className="grid grid-4" style={{ marginBottom: 16 }}>
             <div className="stat-card">
               <div className="stat-num">{total}</div>
@@ -255,7 +283,7 @@ export default function OverviewPage() {
               );
             })}
           </div>
-        </>
+       </div>
       )}
     </>
   );

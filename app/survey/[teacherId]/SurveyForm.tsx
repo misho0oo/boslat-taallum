@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { QUESTIONS } from "@/lib/data/questions";
 import { GRADES } from "@/lib/data/grades";
 import { StyleKey } from "@/lib/data/styleMeta";
@@ -14,10 +14,16 @@ export default function SurveyForm({
   teacherId: string;
   classId?: string;
 }) {
-  const shuffledQuestions = useMemo(
-    () => QUESTIONS.map((q) => ({ ...q, opts: shuffled(q.opts) })),
-    []
+ const [shuffledQuestions, setShuffledQuestions] = useState(QUESTIONS);
+
+useEffect(() => {
+  setShuffledQuestions(
+    QUESTIONS.map((q) => ({
+      ...q,
+      opts: shuffled(q.opts),
+    }))
   );
+}, []);
 
   const [name, setName] = useState("");
   const [grade, setGrade] = useState("");
@@ -42,6 +48,37 @@ export default function SurveyForm({
     const gradeInfo = GRADES.find((g) => g.name === grade);
 
     const supabase = createClient();
+    const { data: subscription } = await supabase
+  .from("subscriptions")
+  .select("id")
+  .eq("teacher_id", teacherId)
+  .eq("status", "active")
+  .gt("ends_at", new Date().toISOString())
+  .maybeSingle();
+
+const isPro = Boolean(subscription);
+if (!isPro && classId) {
+ const { count, error: countError } = await supabase
+    .from("students")
+    .select("*", { count: "exact", head: true })
+    .eq("class_id", classId);
+    if (countError) {
+  console.error("Student count error:", countError);
+  setSubmitting(false);
+  setErrorMsg(
+    "تعذر التحقق من عدد طلاب الفصل. افتحي Console لمعرفة سبب المشكلة."
+  );
+  return;
+}
+
+  if ((count ?? 0) >= 30) {
+    setSubmitting(false);
+    setErrorMsg(
+      "وصل هذا الفصل إلى الحد الأقصى للخطة المجانية (30 طالبًا). للمتابعة يمكنك الترقية إلى بوصلة برو."
+    );
+    return;
+  }
+}
     const { error } = await supabase.from("students").insert({
       teacher_id: teacherId,
       class_id: classId ?? null,
