@@ -36,16 +36,26 @@ export default function ComparePage() {
       return;
     }
 
-    const { data: subscription } = await supabase
-      .from("subscriptions")
-      .select("id")
-      .eq("teacher_id", user.id)
-      .eq("status", "active")
-      .gt("ends_at", new Date().toISOString())
-      .limit(1)
-      .maybeSingle();
+    const { data: teacherProfile, error: teacherError } = await supabase
+  .from("teachers")
+  .select("plan, subscription_status, subscription_end")
+  .eq("id", user.id)
+  .maybeSingle();
 
-    const hasPro = Boolean(subscription);
+if (teacherError) {
+  console.error("Teacher subscription check error:", teacherError);
+}
+
+const subscriptionEnd = teacherProfile?.subscription_end
+  ? new Date(teacherProfile.subscription_end)
+  : null;
+
+const hasPro =
+  teacherProfile?.plan?.toUpperCase() === "PRO" &&
+  teacherProfile?.subscription_status?.toLowerCase() === "active" &&
+  subscriptionEnd !== null &&
+  !Number.isNaN(subscriptionEnd.getTime()) &&
+  subscriptionEnd.getTime() > Date.now();
     setIsPro(hasPro);
 
     if (!hasPro) {
