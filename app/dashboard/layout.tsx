@@ -20,22 +20,27 @@ const { data: teacher } = await supabase
   .select("name")
   .eq("id", user.id)
   .single();
-  const { data: subscription } = await supabase
-  .from("subscriptions")
-  .select("status, ends_at")
-  .eq("teacher_id", user.id)
-  .eq("status", "active")
-  .gt("ends_at", new Date().toISOString())
-  .order("ends_at", { ascending: false })
-  .limit(1)
+ const { data: teacherSubscription } = await supabase
+  .from("teachers")
+  .select("plan, subscription_status, subscription_end")
+  .eq("id", user.id)
   .maybeSingle();
 
-const isPro = Boolean(subscription);
+const subscriptionEnd = teacherSubscription?.subscription_end
+  ? new Date(teacherSubscription.subscription_end)
+  : null;
+
+const isPro =
+  teacherSubscription?.plan?.toUpperCase() === "PRO" &&
+  teacherSubscription?.subscription_status?.toLowerCase() === "active" &&
+  subscriptionEnd !== null &&
+  !Number.isNaN(subscriptionEnd.getTime()) &&
+  subscriptionEnd.getTime() > Date.now();
   return (
    <DashboardShell
   teacherName={teacher?.name ?? ""}
   isPro={isPro}
-  subscriptionEndsAt={subscription?.ends_at ?? null}
+  subscriptionEndsAt={teacherSubscription?.subscription_end ?? null}
 >
   {children}
 </DashboardShell>

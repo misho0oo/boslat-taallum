@@ -242,15 +242,26 @@ export default function ProfilePage() {
         teacherProfile?.subscription_status ??
         "مجاني";
 
-      const currentEnd =
-        latestSubscription?.ends_at ??
-        teacherProfile?.subscription_end ??
-        null;
+     const currentEnd =
+  latestSubscription?.ends_at ??
+  teacherProfile?.subscription_end ??
+  null;
 
-      setPlan(accountPlan);
-      setSubscriptionStatus(currentStatus);
-      setSubscriptionStarts(latestSubscription?.starts_at ?? null);
-      setSubscriptionEnds(currentEnd);
+let currentStart = latestSubscription?.starts_at ?? null;
+
+if (!currentStart && accountPlan === "PRO" && currentEnd) {
+  const calculatedStart = new Date(currentEnd);
+
+  if (!Number.isNaN(calculatedStart.getTime())) {
+    calculatedStart.setFullYear(calculatedStart.getFullYear() - 1);
+    currentStart = calculatedStart.toISOString();
+  }
+}
+
+setPlan(accountPlan);
+setSubscriptionStatus(currentStatus);
+setSubscriptionStarts(currentStart);
+setSubscriptionEnds(currentEnd);
     }
 
     loadUser();
