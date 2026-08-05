@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 type ActivationResult = {
   success?: boolean;
   message?: string;
-  endsAt?: string;
 };
 
 export async function POST(request: Request) {
@@ -26,10 +25,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
-    const activationCode = String(body.code || "")
-      .trim()
-      .toUpperCase();
+    let body: {
+      code?: unknown;
+    };
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "بيانات الطلب غير صحيحة.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const activationCode =
+      typeof body.code === "string"
+        ? body.code.trim().toUpperCase()
+        : "";
 
     if (!activationCode) {
       return NextResponse.json(
@@ -41,17 +56,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data, error } = await supabase.rpc("activate_license", {
-      p_code: activationCode,
-    });
+    const { data, error } = await supabase.rpc(
+      "activate_compass_code",
+      {
+        entered_code: activationCode,
+      }
+    );
 
     if (error) {
-      console.error("Activate license RPC error:", error);
+      console.error("Activate compass code RPC error:", error);
 
       return NextResponse.json(
         {
           success: false,
-          message: "تعذر تفعيل الاشتراك. حاولي مرة أخرى.",
+          message: "تعذر التحقق من كود التفعيل. حاولي مرة أخرى.",
         },
         { status: 500 }
       );
@@ -63,7 +81,9 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: result?.message || "تعذر تفعيل الاشتراك.",
+          message:
+            result?.message ||
+            "كود التفعيل غير صحيح أو مستخدم مسبقًا.",
         },
         { status: 400 }
       );
@@ -71,8 +91,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: result.message || "تم تفعيل اشتراك بوصلة برو بنجاح.",
-      endsAt: result.endsAt || null,
+      message:
+        result.message ||
+        "تم تفعيل اشتراك بوصلة التعلم بنجاح.",
     });
   } catch (error) {
     console.error("Activate license error:", error);

@@ -123,7 +123,7 @@ export default function LicensePage() {
             type="text"
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
-            placeholder="مثال: BOSLA-2026-XXXX"
+            placeholder="مثال: BTL-XXXX-XXXX-XXXX"
             autoComplete="off"
             style={{
               width: "100%",
