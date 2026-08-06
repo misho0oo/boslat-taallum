@@ -274,6 +274,10 @@ export async function POST(req: NextRequest) {
       asText(status.slug) ??
       asText(status.name) ??
       asText(data.status);
+      console.log("SALLA EVENT:", eventName);
+console.log("SALLA PAYMENT STATUS:", paymentStatus);
+console.log("SALLA ORDER STATUS:", orderStatus);
+console.log("SALLA RAW STATUS:", data.status);
 
     const totalAmount =
       asNumber(total.amount) ??
