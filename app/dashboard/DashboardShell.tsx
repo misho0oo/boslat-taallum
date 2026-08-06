@@ -44,8 +44,9 @@ const [profileMenuOpen, setProfileMenuOpen] = useState(false);
             <div className="brand-text">بوصلة التعلم</div>
            <div
   style={{
-    position: "relative",
-    display: "inline-block",
+    display: "flex",
+    flexDirection: "column",
+    gap: "18px",
   }}
 >
   <button
@@ -57,7 +58,6 @@ const [profileMenuOpen, setProfileMenuOpen] = useState(false);
       color: "inherit",
       cursor: "pointer",
       padding: 0,
-      marginTop: "18px",
       display: "flex",
       alignItems: "center",
       gap: 6,
