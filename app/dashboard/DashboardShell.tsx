@@ -42,11 +42,9 @@ const [profileMenuOpen, setProfileMenuOpen] = useState(false);
           <img className="brand-mark" src="/logo.jpg" alt="شعار متجر مُلهم" />
           <div>
             <div className="brand-text">بوصلة التعلم</div>
-           <div
+          <div
   style={{
-    display: "flex",
-    flexDirection: "column",
-    gap: "18px",
+    marginTop: "18px",
   }}
 >
   <button
