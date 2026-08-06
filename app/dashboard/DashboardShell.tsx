@@ -39,7 +39,12 @@ const [profileMenuOpen, setProfileMenuOpen] = useState(false);
       <div className={`sidebar${open ? " open" : ""}`}>
         <div className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="brand-mark" src="/logo.jpg" alt="شعار متجر مُلهم" />
+          <img
+  className="brand-mark"
+  src="/logo.jpg"
+  alt="ملهم"
+  style={{ marginTop: "-5px" }}
+/>
           <div>
             <div className="brand-text">بوصلة التعلم</div>
           <div
