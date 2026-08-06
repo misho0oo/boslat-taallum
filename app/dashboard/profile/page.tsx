@@ -234,18 +234,26 @@ export default function ProfilePage() {
         console.error("Subscription error:", subscriptionError);
       }
 
-      const accountPlan: PlanType =
-        teacherProfile?.plan?.toUpperCase() === "PRO" ? "PRO" : "FREE";
+     const currentStatus =
+  latestSubscription?.status ??
+  teacherProfile?.subscription_status ??
+  "مجاني";
 
-      const currentStatus =
-        latestSubscription?.status ??
-        teacherProfile?.subscription_status ??
-        "مجاني";
-
-     const currentEnd =
+const currentEnd =
   latestSubscription?.ends_at ??
   teacherProfile?.subscription_end ??
   null;
+
+const subscriptionEndDate = currentEnd ? new Date(currentEnd) : null;
+
+const hasActiveProSubscription =
+  teacherProfile?.plan?.toUpperCase() === "PRO" &&
+  currentStatus.toLowerCase() === "active" &&
+  subscriptionEndDate !== null &&
+  !Number.isNaN(subscriptionEndDate.getTime()) &&
+  subscriptionEndDate.getTime() > Date.now();
+
+const accountPlan: PlanType = hasActiveProSubscription ? "PRO" : "FREE";
 
 let currentStart = latestSubscription?.starts_at ?? null;
 
