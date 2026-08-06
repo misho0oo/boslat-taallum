@@ -82,7 +82,7 @@ const [profileMenuOpen, setProfileMenuOpen] = useState(false);
         : "اشتراك بوصلة برو مفعل"
     }
     style={{
-     marginInlineStart: "16px",
+    marginInlineStart: "32px",
       padding: "3px 8px",
       borderRadius: 999,
       background: "#dff5ec",
