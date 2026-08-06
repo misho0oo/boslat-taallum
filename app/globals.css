@@ -178,8 +178,10 @@ a {
   position: sticky;
   top: 0;
   height: 100vh;
+  box-sizing: border-box;
   z-index: 50;
   transition: transform 0.25s ease;
+  overflow: hidden;
 }
 .brand {
   display: flex;
@@ -214,6 +216,9 @@ a {
   flex-direction: column;
   gap: 3px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .nav-item {
   display: flex;
@@ -260,20 +265,23 @@ a {
   padding: 8px 8px 0;
   line-height: 1.6;
 }
-.logout-btn {
+.nav-item.logout-btn {
   width: 100%;
+  margin: 0;
+  border: 1px solid transparent;
   background: transparent;
-  border: 1px solid rgba(237, 231, 216, 0.2);
   color: #cdd5e3;
-  border-radius: 8px;
-  padding: 9px;
   font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+  appearance: none;
+  -webkit-appearance: none;
 }
-.logout-btn:hover {
-  background: rgba(237, 231, 216, 0.08);
+
+.nav-item.logout-btn:hover {
+  background: rgba(237, 231, 216, 0.07);
+  color: #ffffff;
 }
 
 .drawer-overlay {
@@ -426,14 +434,21 @@ a {
     padding: 18px 16px 50px;
   }
   .sidebar {
-    position: fixed;
-    right: 0;
-    top: 0;
-    height: 100vh;
-    width: 250px;
-    transform: translateX(105%);
-    box-shadow: var(--shadow-lg);
-  }
+  width: 232px;
+  flex: none;
+  background: var(--navy);
+  color: #ede7d8;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+  z-index: 50;
+  transition: transform 0.25s ease;
+  overflow: hidden;
+}
   .sidebar.open {
     transform: translateX(0);
   }
