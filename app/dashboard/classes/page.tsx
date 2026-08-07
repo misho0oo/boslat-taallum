@@ -124,10 +124,9 @@ const isPro = Boolean(activeSubscription);
 
 if (!isPro) {
   const { count, error: countError } = await supabase
-    .from("classes")
-    .select("*", { count: "exact", head: true })
-    .eq("teacher_id", userData.user.id);
-
+  .from("class_creation_history")
+  .select("*", { count: "exact", head: true })
+  .eq("teacher_id", userData.user.id);
   if (countError) {
     setSaving(false);
     setErrorMsg("تعذر التحقق من عدد الفصول. يرجى المحاولة مرة أخرى.");
@@ -160,7 +159,16 @@ if (!isPro) {
       setErrorMsg("تعذّر إنشاء الفصل. حاول مجددًا.");
       return;
     }
+const { error: historyError } = await supabase
+  .from("class_creation_history")
+  .insert({
+    teacher_id: userData.user.id,
+    class_id: data.id,
+  });
 
+if (historyError) {
+  console.error("Failed to save class creation history:", historyError);
+}
     router.push(`/dashboard/classes/${data.id}`);
   }
 
