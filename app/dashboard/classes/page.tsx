@@ -167,7 +167,8 @@ const { error: historyError } = await supabase
   });
 
 if (historyError) {
-  console.error("Failed to save class creation history:", historyError);
+  alert(JSON.stringify(historyError));
+  console.error(historyError);
 }
     router.push(`/dashboard/classes/${data.id}`);
   }
