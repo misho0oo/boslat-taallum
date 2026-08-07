@@ -1077,7 +1077,10 @@ tbody tr:hover {
   body * {
   visibility: hidden;
 }
-
+#report-print,
+#report-print * {
+  visibility: visible !important;
+}
 #results-print,
 #results-print * {
   visibility: visible;
