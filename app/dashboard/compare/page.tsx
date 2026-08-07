@@ -184,53 +184,153 @@ const hasPro =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wholeClassMode, JSON.stringify(chosen.map((c) => c.id))]);
 
-  async function exportPdf() {
-    if (!exportAreaRef.current) return;
-    setBusy("جارٍ التجهيز...");
-    try {
-      const html2canvas = (await import("html2canvas")).default;
-      const { jsPDF } = await import("jspdf");
-      const canvas = await html2canvas(exportAreaRef.current, { scale: 2, backgroundColor: "#ffffff" });
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "pt", "a4");
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgW = pageWidth - 40;
-      const imgH = (imgW * canvas.height) / canvas.width;
-      let heightLeft = imgH;
-      let position = 20;
-      pdf.addImage(imgData, "PNG", 20, position, imgW, imgH);
-      heightLeft -= pageHeight - 40;
-      while (heightLeft > 0) {
-        position = heightLeft - imgH + 20;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 20, position, imgW, imgH);
-        heightLeft -= pageHeight - 40;
+ async function exportPdf() {
+  if (!exportAreaRef.current) return;
+
+  setBusy("جارٍ التجهيز...");
+
+  try {
+    const html2canvas = (await import("html2canvas")).default;
+    const { jsPDF } = await import("jspdf");
+
+    const element = exportAreaRef.current;
+
+    const canvas = await html2canvas(exportAreaRef.current, {
+  scale: 2,
+  backgroundColor: "#ffffff",
+  useCORS: true,
+  scrollX: 0,
+  scrollY: 0,
+  windowWidth: exportAreaRef.current.scrollWidth,
+  windowHeight: exportAreaRef.current.scrollHeight,
+});
+
+    const pdf = new jsPDF("p", "pt", "a4");
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    const margin = 28;
+    const printableWidth = pageWidth - margin * 2;
+    const printableHeight = pageHeight - margin * 2;
+
+    const scale = printableWidth / canvas.width;
+    const pageCanvasHeight = printableHeight / scale;
+
+    let renderedHeight = 0;
+    let pageIndex = 0;
+
+    while (renderedHeight < canvas.height) {
+      const sliceHeight = Math.min(
+        pageCanvasHeight,
+        canvas.height - renderedHeight
+      );
+
+      const pageCanvas = document.createElement("canvas");
+      pageCanvas.width = canvas.width;
+      pageCanvas.height = sliceHeight;
+
+      const ctx = pageCanvas.getContext("2d");
+
+      if (!ctx) {
+        throw new Error("تعذر إنشاء صفحة PDF");
       }
-      pdf.save((wholeClassMode ? "مقارنة_الفصل" : "مقارنة_الطلاب") + ".pdf");
-    } catch (e) {
-      console.error(e);
-      alert("تعذّر إنشاء ملف PDF.");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+      ctx.drawImage(
+        canvas,
+        0,
+        renderedHeight,
+        canvas.width,
+        sliceHeight,
+        0,
+        0,
+        canvas.width,
+        sliceHeight
+      );
+
+      const pageImgData = pageCanvas.toDataURL("image/png");
+
+      const renderedPageHeight = sliceHeight * scale;
+
+      if (pageIndex > 0) {
+        pdf.addPage();
+      }
+
+      pdf.addImage(
+        pageImgData,
+        "PNG",
+        margin,
+        margin,
+        printableWidth,
+        renderedPageHeight
+      );
+
+      renderedHeight += sliceHeight;
+      pageIndex += 1;
     }
-    setBusy("");
+
+    pdf.save(
+      (wholeClassMode ? "مقارنة_الفصل" : "مقارنة_الطلاب") + ".pdf"
+    );
+  } catch (e) {
+    console.error(e);
+    alert("تعذّر إنشاء ملف PDF.");
   }
 
-  async function exportPng() {
-    if (!exportAreaRef.current) return;
-    setBusy("جارٍ التجهيز...");
-    try {
-      const html2canvas = (await import("html2canvas")).default;
-      const canvas = await html2canvas(exportAreaRef.current, { scale: 2, backgroundColor: "#ffffff" });
-      const link = document.createElement("a");
-      link.download = (wholeClassMode ? "مقارنة_الفصل" : "مقارنة_الطلاب") + ".png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      console.error(e);
-      alert("تعذّر إنشاء الصورة.");
-    }
-    setBusy("");
+  setBusy("");
+}
+
+ async function exportPng() {
+  if (!exportAreaRef.current) return;
+
+  setBusy("جارٍ التجهيز...");
+
+  try {
+    const html2canvas = (await import("html2canvas")).default;
+
+    const canvas = await html2canvas(exportAreaRef.current, {
+  scale: 2,
+  backgroundColor: "#ffffff",
+  useCORS: true,
+  scrollX: 0,
+  scrollY: 0,
+  windowWidth: exportAreaRef.current.scrollWidth,
+  windowHeight: exportAreaRef.current.scrollHeight,
+});
+
+    // إنشاء لوحة أكبر لإضافة هوامش
+    const padding = 40;
+
+    const finalCanvas = document.createElement("canvas");
+    finalCanvas.width = canvas.width + padding * 2;
+    finalCanvas.height = canvas.height + padding * 2;
+
+    const ctx = finalCanvas.getContext("2d");
+
+    if (!ctx) throw new Error();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+    ctx.drawImage(canvas, padding, padding);
+
+    const link = document.createElement("a");
+    link.download =
+      (wholeClassMode ? "مقارنة_الفصل" : "مقارنة_الطلاب") + ".png";
+
+    link.href = finalCanvas.toDataURL("image/png");
+    link.click();
+
+  } catch (e) {
+    console.error(e);
+    alert("تعذّر إنشاء الصورة.");
   }
+
+  setBusy("");
+}
 
   const freq: Record<StyleKey, number> = { V: 0, A: 0, R: 0, K: 0 };
   chosen.forEach((st) => st.dominant_styles.forEach((s) => freq[s]++));
@@ -388,7 +488,7 @@ if (!isPro) {
                     : "اختر طالبين على الأقل من القائمة لعرض المقارنة."}
                 </div>
               ) : (
-                <div ref={exportAreaRef}>
+                <div ref={exportAreaRef} id="compare-print">
                   <div
                     style={{
                       display: "flex",

@@ -89,7 +89,7 @@ export default function ResultsPage() {
   </div>
 )}
 
-      <div className="card">
+      <div className="card" id="results-print">
         <div className="tbl-wrap">
           {loading ? (
             <div className="empty-state">جارٍ التحميل...</div>

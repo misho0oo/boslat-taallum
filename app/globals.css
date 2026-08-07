@@ -1078,11 +1078,36 @@ tbody tr:hover {
   visibility: hidden;
 }
 
-#report-print,
-#report-print * {
+#results-print,
+#results-print * {
   visibility: visible;
 }
 
+#results-print {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+#compare-print,
+#compare-print * {
+  visibility: visible;
+}
+
+#compare-print {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+}
+#compare-print .topbar-actions,
+#compare-print button {
+  display: none !important;
+}
 #report-print {
   position: absolute;
   left: 0;
